@@ -4,6 +4,9 @@ import { clientName } from "./article-language";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 const TEMPLATE = { pret: "commande_prete", rappel_7j: "rappel_retrait" } as const;
+// Modèles avec facture PDF jointe, créés dans WhatsApp Manager ; utilisés dès qu'ils sont validés par Meta.
+const PDF_TEMPLATE = { pret: "facture_commande_prete", rappel_7j: "facture_rappel_retrait" } as const;
+const SITE_URL = "https://hysopemanager.lovable.app";
 export type WaKind = keyof typeof TEMPLATE;
 const RANK: Record<string, number> = { accepted: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
 
@@ -25,18 +28,21 @@ export async function sendOrderMessage(orderId: string, kind: WaKind) {
   const { data: existing } = await db.from("whatsapp_messages").select("id").eq("order_id", orderId).eq("kind", kind).neq("status", "failed").maybeSingle();
   if (existing) return { ok: true, already: true };
 
-  const res = await fetch(`${GATEWAY_URL}/messages`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": WHATSAPP_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      messaging_product: "whatsapp", to, type: "template",
-      template: { name: TEMPLATE[kind], language: { code: "fr" }, components: [{ type: "body", parameters: [
-        { type: "text", text: clientName(o.client_name) || "cher client" },
-        { type: "text", text: orderNo(o.number).replace("N°", "") },
-        { type: "text", text: fcfa(o.balance ?? 0) },
-      ] }] },
-    }),
-  });
+  const headers = { Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": WHATSAPP_API_KEY, "Content-Type": "application/json" };
+  const no = orderNo(o.number).replace("N°", "").trim();
+  const body = { type: "body", parameters: [
+    { type: "text", text: clientName(o.client_name) || "cher client" },
+    { type: "text", text: no },
+    { type: "text", text: fcfa(o.balance ?? 0) },
+  ] };
+  const send = (template: object) => fetch(`${GATEWAY_URL}/messages`, { method: "POST", headers, body: JSON.stringify({ messaging_product: "whatsapp", to, type: "template", template }) });
+  const { data: tok } = await db.from("orders").select("track_token").eq("id", orderId).maybeSingle();
+  let res = tok?.track_token
+    ? await send({ name: PDF_TEMPLATE[kind], language: { code: "fr" }, components: [
+        { type: "header", parameters: [{ type: "document", document: { link: `${SITE_URL}/api/public/facture/${tok.track_token}.pdf`, filename: `Facture ${no}.pdf` } }] }, body] })
+    : null;
+  // Modèle PDF absent ou pas encore validé : on garde le message texte déjà validé.
+  if (!res || !res.ok) { if (res) console.warn(`PDF template unavailable [${res.status}]: ${await res.text()}`); res = await send({ name: TEMPLATE[kind], language: { code: "fr" }, components: [body] }); }
   const text = await res.text();
   if (!res.ok) {
     console.error(`WhatsApp send failed [${res.status}]: ${text}`);

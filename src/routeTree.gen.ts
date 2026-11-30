@@ -35,6 +35,7 @@ import { Route as AuthenticatedCommandesIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedCommandesIdRouteImport } from './routes/_authenticated/commandes.$id'
 import { Route as AuthenticatedCommandesAncienneRouteImport } from './routes/_authenticated/commandes.ancienne'
 import { Route as AuthenticatedCommandesNouvelleRouteImport } from './routes/_authenticated/commandes.nouvelle'
+import { Route as ApiPublicFactureTokenRouteImport } from './routes/api/public/facture/$token'
 import { Route as ApiPublicJobsWhatsappRemindersRouteImport } from './routes/api/public/jobs/whatsapp-reminders'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
@@ -177,6 +178,11 @@ const AuthenticatedCommandesNouvelleRoute =
     path: '/commandes/nouvelle',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicFactureTokenRoute = ApiPublicFactureTokenRouteImport.update({
+  id: '/api/public/facture/$token',
+  path: '/api/public/facture/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsWhatsappRemindersRoute =
   ApiPublicJobsWhatsappRemindersRouteImport.update({
     id: '/api/public/jobs/whatsapp-reminders',
@@ -216,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/commandes/nouvelle': typeof AuthenticatedCommandesNouvelleRoute
   '/clients/': typeof AuthenticatedClientsIndexRoute
   '/commandes/': typeof AuthenticatedCommandesIndexRoute
+  '/api/public/facture/$token': typeof ApiPublicFactureTokenRoute
   '/api/public/jobs/whatsapp-reminders': typeof ApiPublicJobsWhatsappRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -245,6 +252,7 @@ export interface FileRoutesByTo {
   '/commandes/nouvelle': typeof AuthenticatedCommandesNouvelleRoute
   '/clients': typeof AuthenticatedClientsIndexRoute
   '/commandes': typeof AuthenticatedCommandesIndexRoute
+  '/api/public/facture/$token': typeof ApiPublicFactureTokenRoute
   '/api/public/jobs/whatsapp-reminders': typeof ApiPublicJobsWhatsappRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/_authenticated/commandes/nouvelle': typeof AuthenticatedCommandesNouvelleRoute
   '/_authenticated/clients/': typeof AuthenticatedClientsIndexRoute
   '/_authenticated/commandes/': typeof AuthenticatedCommandesIndexRoute
+  '/api/public/facture/$token': typeof ApiPublicFactureTokenRoute
   '/api/public/jobs/whatsapp-reminders': typeof ApiPublicJobsWhatsappRemindersRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
@@ -307,6 +316,7 @@ export interface FileRouteTypes {
     | '/commandes/nouvelle'
     | '/clients/'
     | '/commandes/'
+    | '/api/public/facture/$token'
     | '/api/public/jobs/whatsapp-reminders'
     | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/commandes/nouvelle'
     | '/clients'
     | '/commandes'
+    | '/api/public/facture/$token'
     | '/api/public/jobs/whatsapp-reminders'
     | '/api/public/whatsapp/webhook'
   id:
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/_authenticated/commandes/nouvelle'
     | '/_authenticated/clients/'
     | '/_authenticated/commandes/'
+    | '/api/public/facture/$token'
     | '/api/public/jobs/whatsapp-reminders'
     | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
@@ -374,6 +386,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   SuiviRoute: typeof SuiviRoute
+  ApiPublicFactureTokenRoute: typeof ApiPublicFactureTokenRoute
   ApiPublicJobsWhatsappRemindersRoute: typeof ApiPublicJobsWhatsappRemindersRoute
   ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
@@ -562,6 +575,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCommandesNouvelleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/facture/$token': {
+      id: '/api/public/facture/$token'
+      path: '/api/public/facture/$token'
+      fullPath: '/api/public/facture/$token'
+      preLoaderRoute: typeof ApiPublicFactureTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/whatsapp-reminders': {
       id: '/api/public/jobs/whatsapp-reminders'
       path: '/api/public/jobs/whatsapp-reminders'
@@ -639,6 +659,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   SuiviRoute: SuiviRoute,
+  ApiPublicFactureTokenRoute: ApiPublicFactureTokenRoute,
   ApiPublicJobsWhatsappRemindersRoute: ApiPublicJobsWhatsappRemindersRoute,
   ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
