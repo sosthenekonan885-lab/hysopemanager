@@ -35,6 +35,12 @@ const NAV = [
   { to: "/caisse", label: "Caisse", icon: Wallet },
   { to: "/tarifs", label: "Tarifs", icon: Tags },
 ] as const;
+const FINANCE_NAV = [
+  { to: "/caisse", label: "Caisse", icon: Wallet },
+  { to: "/depenses", label: "Dépenses", icon: Receipt },
+  { to: "/rapports", label: "Rapports", icon: BarChart3 },
+  { to: "/classement", label: "Classement clients", icon: Trophy },
+] as const;
 const ADMIN_NAV = [
   { to: "/depenses", label: "Dépenses", icon: Receipt },
   { to: "/rapports", label: "Rapports", icon: BarChart3 },
@@ -70,7 +76,7 @@ function Shell() {
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3" onClick={() => setOpen(false)}>
-      {NAV.map((n) => (
+      {(me?.isComptable ? FINANCE_NAV : NAV).map((n) => (
         <Link key={n.to} to={n.to} className={linkCls} activeProps={{ className: activeCls }}>
           <n.icon className="h-4 w-4" />{n.label}
         </Link>
@@ -116,10 +122,10 @@ function Shell() {
         <header className="no-print sticky top-0 z-30 flex items-center gap-3 border-b bg-card/90 px-4 py-3 backdrop-blur">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(true)}><Menu /></Button>
           <GlobalSearch />
-          <Button asChild className="hidden sm:inline-flex"><Link to="/commandes/nouvelle">+ Nouveau dépôt</Link></Button>
+          {!me?.isComptable && <Button asChild className="hidden sm:inline-flex"><Link to="/commandes/nouvelle">+ Nouveau dépôt</Link></Button>}
           <div className="ml-auto text-right text-sm">
             <div className="font-semibold">{me?.profile?.full_name}</div>
-            <div className="text-xs text-muted-foreground">{me?.isAdmin ? "Administrateur" : "Gérante"}</div>
+            <div className="text-xs text-muted-foreground">{me?.isAdmin ? "Administrateur" : me?.isComptable ? "Comptable" : "Gérante"}</div>
           </div>
         </header>
         <main className="flex-1 p-4 md:p-8"><Outlet /></main>

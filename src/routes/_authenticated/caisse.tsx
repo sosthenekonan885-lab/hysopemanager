@@ -76,8 +76,8 @@ function Caisse() {
                 <p>Écart : <b className={closing.gap ? "text-destructive" : ""}>{fcfa(closing.gap)}</b> {closing.reason && `— ${closing.reason}`}</p>
                 <p className="text-muted-foreground">{dateTimeFr(closing.closed_at)}</p>
               </>
-            ) : !me?.isAdmin ? (
-              <p className="text-muted-foreground">La clôture est faite par un administrateur.</p>
+            ) : !me?.isFinance ? (
+              <p className="text-muted-foreground">La clôture est faite par un administrateur ou le comptable.</p>
             ) : (
               <>
                 <p>Caisse théorique : <b>{fcfa(s?.theoretical)}</b></p>

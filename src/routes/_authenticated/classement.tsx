@@ -10,7 +10,7 @@ import { useMe } from "@/hooks/use-me";
 
 export const Route = createFileRoute("/_authenticated/classement")({
   head: () => ({ meta: [{ title: "Classement clients — Hysope Manager" }, { name: "description", content: "Classement mensuel des clients du Pressing L’Hysope selon les sommes réellement encaissées." }, { property: "og:title", content: "Classement clients — Hysope Manager" }, { property: "og:description", content: "Clients les plus fidèles du mois, basés sur les paiements encaissés." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: () => { const { data: me } = useMe(); return <AdminOnly isAdmin={me?.isAdmin}><Ranking /></AdminOnly>; },
+  component: () => { const { data: me } = useMe(); return <AdminOnly isAdmin={me?.isFinance}><Ranking /></AdminOnly>; },
 });
 
 type Row = { rank: number; client_id: string; name: string; phone: string | null; orders_count: number; total_spent: number };

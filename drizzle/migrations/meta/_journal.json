@@ -78,6 +78,20 @@
       "when": 1795803742990,
       "tag": "0010_order_track_token",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796060571266,
+      "tag": "0011_comptable_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796060583575,
+      "tag": "0012_comptable_finance_access",
+      "breakpoints": true
     }
   ]
 }

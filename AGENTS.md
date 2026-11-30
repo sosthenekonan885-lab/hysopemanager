@@ -17,3 +17,4 @@
 - Snapshot article grammatical forms on order items; reuse partner-specific prices separately from the public catalog so later edits cannot rewrite issued receipts.
 
 - Public order tracking (/suivi) needs no phone: the QR token or the receipt number alone opens the order (owner choice); keep the response free of client names and phones.
+- The comptable role gets finance pages only (caisse, dépenses, rapports, classement) via is_finance() = admin or comptable; it stays staff so reports can read orders/payments.

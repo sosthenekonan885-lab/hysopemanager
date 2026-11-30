@@ -1064,6 +1064,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_finance: { Args: never; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }
       monthly_client_ranking: {
         Args: { p_month: number; p_year: number }
@@ -1072,7 +1073,7 @@ export type Database = {
       next_bag_code: { Args: never; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "gerante"
+      app_role: "admin" | "gerante" | "comptable"
       order_status:
         | "en_cours"
         | "pret"
@@ -1209,7 +1210,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "gerante"],
+      app_role: ["admin", "gerante", "comptable"],
       order_status: [
         "en_cours",
         "pret",

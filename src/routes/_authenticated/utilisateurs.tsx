@@ -15,12 +15,12 @@ export const Route = createFileRoute("/_authenticated/utilisateurs")({
 });
 
 function Users() {
-  const [f, setF] = useState({ username: "", full_name: "", password: "", role: "gerante" as "admin" | "gerante" });
+  const [f, setF] = useState({ username: "", full_name: "", password: "", role: "gerante" as "admin" | "gerante" | "comptable" });
   const { data, refetch } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const [p, r] = await Promise.all([supabase.from("profiles").select("*").order("created_at"), supabase.from("user_roles").select("*")]);
-      return (p.data ?? []).map((u) => ({ ...u, admin: (r.data ?? []).some((x) => x.user_id === u.id && x.role === "admin") }));
+      return (p.data ?? []).map((u) => ({ ...u, admin: (r.data ?? []).some((x) => x.user_id === u.id && x.role === "admin"), comptable: (r.data ?? []).some((x) => x.user_id === u.id && x.role === "comptable") }));
     },
   });
   const act = async (userId: string, action: "unlock" | "deactivate" | "activate" | "reset_password" | "rename", current?: string) => {
@@ -40,8 +40,8 @@ function Users() {
         <Input placeholder="Nom complet" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} required />
         <Input placeholder="Identifiant" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} required />
         <Input placeholder="Mot de passe" type="password" minLength={6} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
-        <select className="h-10 rounded-md border bg-background px-2" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as "admin" })}>
-          <option value="gerante">Gérante</option><option value="admin">Administrateur</option>
+        <select className="h-10 rounded-md border bg-background px-2" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as "admin" | "gerante" | "comptable" })}>
+          <option value="gerante">Gérante</option><option value="comptable">Comptable</option><option value="admin">Administrateur</option>
         </select>
         <Button>Créer le compte</Button>
       </form>
@@ -50,7 +50,7 @@ function Users() {
           <div key={u.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3">
             <div>
               <b>{u.full_name}</b> <span className="text-sm text-muted-foreground">@{u.username}</span>{" "}
-              <Pill tone={u.admin ? "info" : "muted"}>{u.admin ? "Administrateur" : "Gérante"}</Pill>{" "}
+              <Pill tone={u.admin ? "info" : "muted"}>{u.admin ? "Administrateur" : u.comptable ? "Comptable" : "Gérante"}</Pill>{" "}
               {u.locked && <Pill tone="destructive">Bloqué</Pill>} {!u.active && <Pill tone="warning">Désactivé</Pill>}
             </div>
             <div className="flex gap-2">

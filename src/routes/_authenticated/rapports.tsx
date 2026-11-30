@@ -11,7 +11,7 @@ import { useMe } from "@/hooks/use-me";
 
 export const Route = createFileRoute("/_authenticated/rapports")({
   head: () => ({ meta: [{ title: "Rapports — Hysope Manager" }, { name: "description", content: "Rapports des encaissements du Pressing L’Hysope par période et mode de paiement." }, { property: "og:title", content: "Rapports — Hysope Manager" }, { property: "og:description", content: "Suivi des recettes, retraits et modes de paiement du Pressing L’Hysope." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
-  component: () => { const { data: me } = useMe(); return <AdminOnly isAdmin={me?.isAdmin}><Reports /></AdminOnly>; },
+  component: () => { const { data: me } = useMe(); return <AdminOnly isAdmin={me?.isFinance}><Reports /></AdminOnly>; },
 });
 
 const PERIODS = { jour: "Journalier", semaine: "Hebdomadaire", mois: "Mensuel", annee: "Fin d'année", perso: "Personnalisé" } as const;

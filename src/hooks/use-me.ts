@@ -12,7 +12,8 @@ export function useMe() {
         supabase.from("user_roles").select("role").eq("user_id", u.user.id),
       ]);
       const isAdmin = !!roles?.some((r) => r.role === "admin");
-      return { id: u.user.id, profile, isAdmin };
+      const isComptable = !isAdmin && !!roles?.some((r) => r.role === "comptable");
+      return { id: u.user.id, profile, isAdmin, isComptable, isFinance: isAdmin || isComptable };
     },
     staleTime: 60_000,
   });

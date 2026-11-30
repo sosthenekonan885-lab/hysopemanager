@@ -46,7 +46,7 @@ const userInput = z.object({
   password: z.string().min(6).max(72),
 });
 
-async function createAccount(input: z.infer<typeof userInput>, role: "admin" | "gerante") {
+async function createAccount(input: z.infer<typeof userInput>, role: "admin" | "gerante" | "comptable") {
   const db = await admin();
   const { data: agency } = await db.from("agencies").select("id").limit(1).single();
   const { data, error } = await db.auth.admin.createUser({
@@ -119,7 +119,7 @@ async function assertAdmin(supabase: { rpc: (fn: "is_admin") => PromiseLike<{ da
 
 export const createStaffUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => userInput.extend({ role: z.enum(["admin", "gerante"]) }).parse(d))
+  .inputValidator((d) => userInput.extend({ role: z.enum(["admin", "gerante", "comptable"]) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase as never);
     const uid = await createAccount(data, data.role);
