@@ -18,3 +18,5 @@
 - [x] WhatsApp : commandes prêtes + rappel après 7 jours sans retrait
 - [x] Barre de recherche globale
 - [x] Mode hors ligne (consultation)
+- [x] Refaire la facture professionnelle selon le modèle fourni : en-tête, informations client, tableau détaillé, totaux et impression A4.
+- [x] Aligner la facture PDF WhatsApp professionnelle sur le même modèle et vérifier les deux rendus, avec NCC, RCCM et régime TEE.

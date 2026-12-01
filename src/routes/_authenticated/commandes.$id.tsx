@@ -16,9 +16,9 @@ import { COMPLAINT_TYPES, LOCKERS, METHOD_LABEL, dateFr, dateTimeFr, fcfa, order
 import { useMe } from "@/hooks/use-me";
 import { notifyOrderReady } from "@/lib/whatsapp.functions";
 import { cn } from "@/lib/utils";
-import logoAsset from "@/assets/logo-hysope.jpg.asset.json";
 import { ReceiptQr } from "@/components/hysope/ReceiptQr";
 import newLogoAsset from "@/assets/logo-hysope-pressing.jpg.asset.json";
+import { ProfessionalInvoice } from "@/components/hysope/ProfessionalInvoice";
 
 export const Route = createFileRoute("/_authenticated/commandes/$id")({
   validateSearch: z.object({ print: z.boolean().optional() }),
@@ -36,10 +36,11 @@ function MethodPicker({ value, onChange }: { value: PayMethod; onChange: (m: Pay
   );
 }
 
-/** Imprime le reçu A5 dans un cadre dédié, pour que le navigateur applique toujours l'A5 paysage. */
-function printReceipt(): boolean {
-  const el = document.querySelector<HTMLElement>(".receipt-a5");
+/** Isole le document pour que le navigateur respecte son format, sans toucher au reste de la page. */
+function printOrderDocument(): boolean {
+  const el = document.querySelector<HTMLElement>(".receipt-a5, .invoice-a4");
   if (!el) return false;
+  const isReceipt = el.classList.contains("receipt-a5");
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
@@ -49,11 +50,13 @@ function printReceipt(): boolean {
   if (!doc || !win) { frame.remove(); return false; }
   const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style')).map((n) => n.outerHTML).join("");
   doc.open();
-  doc.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Reçu</title><base href="${location.origin}/">${styles}<style>
-@page { size: A5 landscape; margin: 5mm; }
-html, body { margin: 0 !important; padding: 0 !important; width: 200mm; height: 138mm; overflow: hidden; background: transparent; }
+  doc.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${isReceipt ? "Reçu" : "Facture professionnelle"}</title><base href="${location.origin}/">${styles}<style>
+@page { size: ${isReceipt ? "A5 landscape" : "A4 portrait"}; margin: ${isReceipt ? "5mm" : "10mm"}; }
+html, body { margin: 0 !important; padding: 0 !important; width: ${isReceipt ? "200mm" : "190mm"}; min-height: ${isReceipt ? "138mm" : "277mm"}; overflow: ${isReceipt ? "hidden" : "visible"}; background: transparent; }
 body * { visibility: visible !important; }
 .receipt-a5 { margin: 0 !important; width: 200mm !important; height: 138mm !important; max-width: none !important; transform: none !important; break-inside: avoid; page-break-inside: avoid; }
+.invoice-a4 { margin: 0 !important; width: 190mm !important; min-height: 277mm !important; max-width: none !important; transform: none !important; border: 0 !important; box-shadow: none !important; }
+.invoice-a4 tr, .invoice-a4 section { break-inside: avoid; page-break-inside: avoid; }
 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 </style></head><body>${el.outerHTML}</body></html>`);
   doc.close();
@@ -88,7 +91,7 @@ function OrderPage() {
         supabase.from("complaints").select("*").eq("order_id", id).order("created_at", { ascending: false }),
         supabase.from("orders").select("id,locker_code,order_items(quantity)").in("status", ["pret", "a_livrer"]).not("locker_code", "is", null),
         supabase.from("settings").select("*").eq("key", "livreur_defaut").maybeSingle(),
-        supabase.from("orders").select("receipt_type,notes,track_token,clients(title,is_pro,establishment_type,contact_person,contact_phone)").eq("id", id).single(),
+        supabase.from("orders").select("receipt_type,notes,track_token,clients(title,is_pro,establishment_type,contact_person,contact_phone,address,quartier)").eq("id", id).single(),
       ]);
       if (o.error) throw o.error;
       return {
@@ -102,15 +105,15 @@ function OrderPage() {
   useEffect(() => {
     if (search.print && data && !printed.current) {
       printed.current = true;
-      setTimeout(() => { if (!printReceipt()) window.print(); setPrintOk(true); }, 400);
+      setTimeout(() => { if (!printOrderDocument()) window.print(); setPrintOk(true); }, 400);
     }
   }, [search.print, data]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p" && document.querySelector(".receipt-a5")) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p" && document.querySelector(".receipt-a5, .invoice-a4")) {
         e.preventDefault();
-        printReceipt();
+        printOrderDocument();
         setPrintOk(true);
       }
     };
@@ -216,7 +219,7 @@ function OrderPage() {
       <PageHeader
         title={`Commande ${orderNo(o.number)}`}
         subtitle={`${clientName(o.client_name)} · ${o.client_phone ?? ""} · déposée le ${dateTimeFr(o.created_at)}`}
-        actions={<>{!isPro && <span className="no-print mr-1 self-center rounded-lg border bg-card px-3 py-2 text-xs font-semibold">Format A5 paysage</span>}<Button variant="outline" onClick={() => { if (!printReceipt()) window.print(); setPrintOk(true); }}><Printer className="mr-2 h-4 w-4" />{printOk ? "Réimprimer" : "Imprimer le reçu"}</Button><Button variant="outline" asChild><a href={`https://wa.me/${waPhone.length === 10 ? "225" + waPhone : waPhone}?text=${waText}`} target="_blank" rel="noreferrer">Envoyer par WhatsApp</a></Button></>}
+        actions={<>{!isPro && <span className="no-print mr-1 self-center rounded-lg border bg-card px-3 py-2 text-xs font-semibold">Format A5 paysage</span>}<Button variant="outline" onClick={() => { if (!printOrderDocument()) window.print(); setPrintOk(true); }}><Printer className="mr-2 h-4 w-4" />{printOk ? "Réimprimer" : isPro ? "Imprimer la facture" : "Imprimer le reçu"}</Button><Button variant="outline" asChild><a href={`https://wa.me/${waPhone.length === 10 ? "225" + waPhone : waPhone}?text=${waText}`} target="_blank" rel="noreferrer">Envoyer par WhatsApp</a></Button></>}
       />
       {printOk && <div className="no-print mb-4 rounded-lg bg-success/15 p-3 text-sm font-medium text-success">Fenêtre d’impression ouverte.</div>}
 
@@ -412,48 +415,23 @@ function OrderPage() {
       {/* Reçu ½ A4 */}
       {isPro ? (
         <div className="print-area mt-8 border-t bg-card print:mt-0 print:border-0">
-          <style>{`@page { size: A4 portrait; margin: 10mm; }`}</style>
-          <div className="relative isolate overflow-hidden border p-6 text-[11px] text-foreground" style={{ minHeight: "270mm" }}>
-            {(() => { const w = paymentWatermark(balance, o.status!); return <div aria-hidden className={cn("pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 -rotate-[24deg] whitespace-nowrap rounded-md border-[3px] px-4 py-1 font-display font-bold tracking-wider", w === "NON PAYÉ" ? "border-destructive text-destructive" : "border-primary text-primary", "text-6xl")} style={{ opacity: 0.22, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>{w}</div>; })()}
-            <img src={logoAsset.url} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[120mm] w-[120mm] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover" style={{ opacity: 0.08, filter: "grayscale(1) sepia(1) hue-rotate(180deg) saturate(2.5) brightness(1.3)", WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }} />
-            <div className="flex items-start justify-between border-b-2 border-primary pb-3">
-              <div className="flex items-center gap-3">
-                <img src={logoAsset.url} alt="Logo" className="h-16 w-16 rounded-full object-cover" />
-                <div><div className="font-display text-2xl font-bold">PRESSING L'HYSOPE</div><div>Yopougon Ananeraie · Tél. : 07 08 52 11 44 / 05 45 51 92 36</div></div>
-              </div>
-              <div className="text-right"><div className="text-xs uppercase tracking-wide">Facture / reçu professionnel</div><div className="text-xl font-bold">{orderNo(o.number)}</div></div>
-            </div>
-            <div className="mt-3 grid grid-cols-2 gap-4">
-              <div className="rounded border p-2">
-                <div className="text-[10px] uppercase text-muted-foreground">Établissement</div>
-                <div className="text-sm font-bold">{clientName(o.client_name)}</div>
-                {cl?.establishment_type && <div>{cl.establishment_type}</div>}
-                {o.client_phone && <div>Tél. : {o.client_phone}</div>}
-                {cl?.contact_person && <div>Responsable : {clientName(cl.contact_person)}{cl.contact_phone ? ` — ${cl.contact_phone}` : ""}</div>}
-              </div>
-              <div className="rounded border p-2">
-                <div>Date de dépôt : <b>{dateFr(o.created_at)}</b></div>
-                <div>{o.delivery_mode === "livraison" ? "Livraison prévue" : "Retrait prévu"} : <b>{dateFr(o.pickup_date)}</b></div>
-                <div>Nombre d'articles : <b>{items.reduce((s, i) => s + i.quantity, 0)}</b></div>
-              </div>
-            </div>
-            <table className="mt-3 w-full border-collapse">
-              <thead><tr className="bg-secondary"><th className="border p-1 text-left">DÉSIGNATION</th><th className="border p-1 text-right">QTÉ</th><th className="border p-1 text-right">PRIX UNITAIRE</th><th className="border p-1 text-right">MONTANT</th></tr></thead>
-              <tbody>{items.map((i) => <tr key={i.id}><td className="border p-1">{articleLabel(i)}{i.observation && ` (${i.observation})`}</td><td className="border p-1 text-right">{i.quantity}</td><td className="border p-1 text-right">{fcfa(i.unit_price)}</td><td className="border p-1 text-right">{fcfa(i.quantity * i.unit_price)}</td></tr>)}</tbody>
-            </table>
-            <div className="mt-3 ml-auto w-72 space-y-0.5 rounded border p-2">
-              <div className="flex justify-between text-sm"><span>Total prestation</span><b>{fcfa(o.final_total)}</b></div>
-              <div className="flex justify-between"><span>Montant payé / avance</span><span>{fcfa(o.paid)}</span></div>
-              <div className="flex justify-between text-sm"><span>Reste à payer</span><b>{fcfa(balance)}</b></div>
-              <div className="flex justify-between"><span>Mode de paiement</span><span>{[...new Set(pays.map((p) => METHOD_LABEL[p.method]))].join(", ") || "—"}</span></div>
-            </div>
-            <div className="mt-3 rounded border p-2" style={{ minHeight: "20mm" }}><div className="text-[10px] uppercase text-muted-foreground">Observations</div>{data.extra?.notes}</div>
-            <div className="mt-6 grid grid-cols-2 gap-8 text-center">
-              <div><div className="border-b" style={{ height: "18mm" }} />Signature du pressing</div>
-              <div><div className="border-b" style={{ height: "18mm" }} />Signature du client</div>
-            </div>
-            <p className="mt-6 border-t pt-3 text-center text-[10px]">{RECEIPT_THANKS}</p>
-          </div>
+          <style>{`@page { size: A4 portrait; margin: 10mm; } @media print { html, body { width: 190mm; } .print-area { width: 190mm !important; } .invoice-a4 { margin: 0 !important; transform: none !important; } }`}</style>
+          <ProfessionalInvoice
+            number={o.number}
+            createdAt={o.created_at}
+            pickupDate={o.pickup_date}
+            deliveryMode={o.delivery_mode}
+            status={o.status!}
+            total={o.total}
+            finalTotal={o.final_total}
+            discount={o.discount}
+            paid={o.paid}
+            balance={balance}
+            paymentMethods={[...new Set(pays.map((p) => METHOD_LABEL[p.method]))].join(", ")}
+            notes={data.extra?.notes}
+            client={{ name: o.client_name, phone: o.client_phone, address: cl?.address, quartier: cl?.quartier, title: cl?.title, establishmentType: cl?.establishment_type, contactPerson: cl?.contact_person, contactPhone: cl?.contact_phone }}
+            items={items}
+          />
         </div>
       ) : (
       <div className="print-area mt-8 border-t bg-card print:mt-0 print:border-0">
