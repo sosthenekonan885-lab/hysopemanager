@@ -111,6 +111,9 @@
   --sidebar-ring: oklch(0.8 0.12 80);
   --gradient-brand: linear-gradient(135deg, oklch(0.36 0.07 245), oklch(0.5 0.08 235));
   --shadow-soft: 0 10px 30px -14px color-mix(in oklab, var(--primary) 35%, transparent);
+  --print-ink: oklch(0 0 0);
+  --print-paper: oklch(1 0 0);
+  --print-shade: oklch(0.94 0 0);
 }
 
 @layer base {
@@ -136,4 +139,35 @@
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute; left: 0; top: 0; width: 100%; }
   .no-print { display: none !important; }
+
+  /* Shared by the page and the isolated printing frame; screen colors stay unchanged. */
+  :is(.invoice-a4, .receipt-a5) {
+    color: var(--print-ink) !important;
+    background-color: var(--print-paper) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  :is(.invoice-a4, .receipt-a5) * {
+    color: var(--print-ink) !important;
+    border-color: var(--print-ink) !important;
+    border-style: solid !important;
+  }
+  :is(.invoice-a4, .receipt-a5) :is(.bg-primary, .bg-secondary) {
+    background-color: var(--print-shade) !important;
+  }
+  :is(.invoice-a4, .receipt-a5) .border { border-width: 0.3mm !important; }
+  :is(.invoice-a4, .receipt-a5) .border-t { border-top-width: 0.3mm !important; }
+  :is(.invoice-a4, .receipt-a5) .border-b { border-bottom-width: 0.3mm !important; }
+  :is(.invoice-a4, .receipt-a5) .border-l { border-left-width: 0.3mm !important; }
+  :is(.invoice-a4, .receipt-a5) .border-r { border-right-width: 0.3mm !important; }
+  :is(.invoice-a4, .receipt-a5) .border-x {
+    border-left-width: 0.3mm !important;
+    border-right-width: 0.3mm !important;
+  }
+  :is(.invoice-a4, .receipt-a5) :is(th, td) {
+    border: 0.3mm solid var(--print-ink) !important;
+  }
+  .receipt-a5 .grid-cols-\[auto_repeat\(6\,1fr\)\] > div {
+    border-right-width: 0.3mm !important;
+  }
 }

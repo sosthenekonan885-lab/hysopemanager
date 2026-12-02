@@ -18,3 +18,4 @@
 
 - Public order tracking (/suivi) needs no phone: the QR token or the receipt number alone opens the order (owner choice); keep the response free of client names and phones.
 - The comptable role gets finance pages only (caisse, dépenses, rapports, classement) via is_finance() = admin or comptable; it stays staff so reports can read orders/payments.
+- Keep receipt and invoice monochrome print contrast rules scoped in the global print stylesheet so direct printing and isolated print frames share legible borders without changing screen styling.
