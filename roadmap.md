@@ -21,3 +21,6 @@
 - [x] Refaire la facture professionnelle selon le modèle fourni : en-tête, informations client, tableau détaillé, totaux et impression A4.
 - [x] Aligner la facture PDF WhatsApp professionnelle sur le même modèle et vérifier les deux rendus, avec NCC, RCCM et régime TEE.
 - [x] Renforcer les traits noirs des factures et reçus à l’impression sans changer l’écran ni les opérations ; facture A4 locale vérifiée sur une page avec/sans fonds, 3 tests réussis.
+- [ ] Ajouter les corrections de factures réservées aux administrateurs, enregistrées ensemble avec leur motif et leur historique.
+- [ ] Masquer les factures annulées des écrans courants et exclure leurs opérations liées des finances et du classement sans effacer les archives.
+- [ ] Tester les droits, les montants, la conservation des numéros et la persistance des corrections sans créer de fausse recette en production.
