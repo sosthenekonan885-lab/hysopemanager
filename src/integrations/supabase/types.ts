@@ -20,6 +20,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -43,6 +44,7 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           at?: string
@@ -77,6 +79,7 @@ export type Database = {
           reason: string | null
           theoretical: number
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string | null
           closed_by?: string | null
@@ -111,6 +114,7 @@ export type Database = {
           id: string
           kind: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -146,10 +150,12 @@ export type Database = {
           name: string
           notes: string | null
           phone: string | null
+          phone_key: string | null
           quartier: string | null
           title: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           agency_id?: string | null
@@ -164,6 +170,7 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string | null
+          phone_key?: never
           quartier?: string | null
           title?: string | null
           whatsapp?: string | null
@@ -182,6 +189,7 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string | null
+          phone_key?: never
           quartier?: string | null
           title?: string | null
           whatsapp?: string | null
@@ -209,6 +217,7 @@ export type Database = {
           status: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -260,6 +269,7 @@ export type Database = {
           singular_name: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           grammatical_gender: string
@@ -285,6 +295,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -306,6 +317,7 @@ export type Database = {
           id: string
           method: Database["public"]["Enums"]["pay_method"]
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id?: string | null
@@ -347,6 +359,7 @@ export type Database = {
           treated: boolean
           type: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -384,6 +397,7 @@ export type Database = {
           singular_name: string | null
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           colors?: string[]
           designation: string
@@ -452,6 +466,7 @@ export type Database = {
           requested_by: string | null
           status: Database["public"]["Enums"]["request_status"]
         }
+        ComputedFields: never
         Insert: {
           amount?: number | null
           decided_at?: string | null
@@ -512,6 +527,9 @@ export type Database = {
           delivery_mode: string
           discount: number
           id: string
+          invoice_client_snapshot: Json | null
+          invoice_revision: number
+          invoice_sealed: boolean
           legacy: boolean
           locker_code: string | null
           notes: string | null
@@ -526,6 +544,7 @@ export type Database = {
           withdrawn_at: string | null
           withdrawn_by: string | null
         }
+        ComputedFields: never
         Insert: {
           agency_id?: string | null
           bag_code?: string | null
@@ -538,6 +557,9 @@ export type Database = {
           delivery_mode?: string
           discount?: number
           id?: string
+          invoice_client_snapshot?: Json | null
+          invoice_revision?: number
+          invoice_sealed?: boolean
           legacy?: boolean
           locker_code?: string | null
           notes?: string | null
@@ -564,6 +586,9 @@ export type Database = {
           delivery_mode?: string
           discount?: number
           id?: string
+          invoice_client_snapshot?: Json | null
+          invoice_revision?: number
+          invoice_sealed?: boolean
           legacy?: boolean
           locker_code?: string | null
           notes?: string | null
@@ -590,6 +615,13 @@ export type Database = {
             foreignKeyName: "orders_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: false
+            referencedRelation: "client_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
           },
@@ -605,6 +637,7 @@ export type Database = {
           singular_name: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           designation: string
@@ -628,6 +661,13 @@ export type Database = {
             foreignKeyName: "partner_prices_client_id_fkey"
             columns: ["client_id"]
             isOneToOne: false
+            referencedRelation: "client_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_prices_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
             referencedRelation: "clients"
             referencedColumns: ["id"]
           },
@@ -646,6 +686,7 @@ export type Database = {
           method: Database["public"]["Enums"]["pay_method"]
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           cash_confirmed_at?: string | null
@@ -694,6 +735,7 @@ export type Database = {
           name: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id?: string
@@ -717,6 +759,7 @@ export type Database = {
           old_price: number | null
           service_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string | null
           changed_by?: string | null
@@ -754,6 +797,7 @@ export type Database = {
           locked: boolean
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           agency_id?: string | null
@@ -798,6 +842,7 @@ export type Database = {
           sort: number
           variable: boolean
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id: string
@@ -837,15 +882,16 @@ export type Database = {
       settings: {
         Row: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -855,6 +901,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -879,6 +926,7 @@ export type Database = {
           status_at: string | null
           to_phone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error?: string | null
@@ -923,16 +971,17 @@ export type Database = {
           delivery_id: string
           event: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           processing_error: string | null
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           delivery_id: string
           event: string
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           processing_error?: string | null
           received_at?: string
@@ -941,7 +990,7 @@ export type Database = {
           delivery_id?: string
           event?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           processing_error?: string | null
           received_at?: string
@@ -962,6 +1011,7 @@ export type Database = {
           updated_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           client_name: string
@@ -1007,6 +1057,135 @@ export type Database = {
       }
     }
     Views: {
+      active_invoice_payments: {
+        Row: {
+          amount: number | null
+          cash_confirmed_at: string | null
+          cash_confirmed_by: string | null
+          context: string | null
+          created_at: string | null
+          created_by: string | null
+          deliverer: string | null
+          id: string | null
+          method: Database["public"]["Enums"]["pay_method"] | null
+          order_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "order_summary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      active_invoice_withdrawals: {
+        Row: {
+          amount: number | null
+          client_name: string | null
+          created_at: string | null
+          created_by: string | null
+          date: string | null
+          id: string | null
+          method: Database["public"]["Enums"]["pay_method"] | null
+          order_id: string | null
+          receipt_no: number | null
+          updated_at: string | null
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          client_name?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          date?: string | null
+          id?: string | null
+          method?: Database["public"]["Enums"]["pay_method"] | null
+          order_id?: string | null
+          receipt_no?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number | null
+          client_name?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          date?: string | null
+          id?: string | null
+          method?: Database["public"]["Enums"]["pay_method"] | null
+          order_id?: string | null
+          receipt_no?: number | null
+          updated_at?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "withdrawals_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "order_summary"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "withdrawals_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_directory: {
+        Row: {
+          address: string | null
+          agency_id: string | null
+          balance: number | null
+          contact_person: string | null
+          contact_phone: string | null
+          created_at: string | null
+          created_by: string | null
+          delivery_eligible: boolean | null
+          duplicate_phone: boolean | null
+          establishment_type: string | null
+          first_visit: string | null
+          id: string | null
+          is_pro: boolean | null
+          last_visit: string | null
+          name: string | null
+          new_client: boolean | null
+          notes: string | null
+          orders_count: number | null
+          phone: string | null
+          phone_key: string | null
+          quartier: string | null
+          regular: boolean | null
+          title: string | null
+          total_paid: number | null
+          total_purchases: number | null
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "clients_agency_id_fkey"
+            columns: ["agency_id"]
+            isOneToOne: false
+            referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_summary: {
         Row: {
           agency_id: string | null
@@ -1037,12 +1216,20 @@ export type Database = {
           withdrawn_at: string | null
           withdrawn_by: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "orders_agency_id_fkey"
             columns: ["agency_id"]
             isOneToOne: false
             referencedRelation: "agencies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client_directory"
             referencedColumns: ["id"]
           },
           {
@@ -1056,6 +1243,19 @@ export type Database = {
       }
     }
     Functions: {
+      client_directory_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      client_phone_key: { Args: { raw: string }; Returns: string }
+      correct_invoice: {
+        Args: {
+          p_changes: Json
+          p_expected_revision: number
+          p_order_id: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1063,14 +1263,16 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
-      is_finance: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_finance: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       monthly_client_ranking: {
         Args: { p_month: number; p_year: number }
         Returns: Json
       }
-      next_bag_code: { Args: never; Returns: string }
+      next_bag_code: { Args: Record<PropertyKey, never>; Returns: string }
+      register_client: { Args: { p_client: Json }; Returns: string }
+      seal_invoice: { Args: { p_order_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "gerante" | "comptable"

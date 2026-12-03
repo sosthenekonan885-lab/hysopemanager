@@ -67,7 +67,9 @@ describe("correction et archivage des factures", () => {
     expect(log?.old_data["order"]).not.toEqual(log?.new_data["order"]);
     const client = (await db.query<{ name: string; phone: string }>("SELECT c.name,c.phone FROM clients c JOIN orders o ON o.client_id=c.id WHERE o.id=$1", [orderId])).rows[0];
     expect(client).toEqual({ name: "ÉLODIE", phone: "0701" });
+    await db.exec("RESET ROLE");
     const sequence = (await db.query<{ last_value: number }>("SELECT last_value FROM order_number_seq")).rows[0];
+    await db.exec("SET ROLE authenticated");
     expect(Number(sequence?.last_value)).toBe(number);
   });
 

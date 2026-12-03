@@ -24,3 +24,6 @@
 - [ ] Ajouter les corrections de factures réservées aux administrateurs, enregistrées ensemble avec leur motif et leur historique.
 - [ ] Masquer les factures annulées des écrans courants et exclure leurs opérations liées des finances et du classement sans effacer les archives.
 - [ ] Tester les droits, les montants, la conservation des numéros et la persistance des corrections sans créer de fausse recette en production.
+
+- [ ] Compléter le fichier clients : recherche, statistiques, ajout manuel, historique paiements et détection des doublons téléphone.
+- [ ] Vérifier le fichier clients et les corrections administrateur avec des données existantes sans créer de factures fictives.
